@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Intelligence</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            margin: 0;
+            padding: 30px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h1, h2 { color: #243b64; }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccd2dc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 13px 24px;
+            background: #243b64;
+            color: white;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .result, .error {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .result { background: #edf7ef; }
+        .error { background: #fdecec; color: #a32222; }
+
+        .metric { margin: 12px 0; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Student Performance Intelligence System</h1>
+    <p>Enter student information to generate predictions and an exploratory cluster assignment.</p>
+
+    <form method="POST">
+
+        <h2>Student Information</h2>
+        <div class="fields">
+
+            {% for field, options in categorical_options.items() %}
+            <div>
+                <label for="{{ field }}">{{ field }}</label>
+                <select name="{{ field }}" id="{{ field }}" required>
+                    {% for option in options %}
+                    <option value="{{ option }}">{{ option }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endfor %}
+
+            {% for field, limits in numerical_fields.items() %}
+            <div>
+                <label for="{{ field }}">{{ field }}</label>
+                <input
+                    type="number"
+                    name="{{ field }}"
+                    id="{{ field }}"
+                    min="{{ limits[0] }}"
+                    max="{{ limits[1] }}"
+value="{{ request.form.get(field, limits[0]) }}"
+                    required
+                >
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <button type="submit">Analyze Student</button>
+    </form>
+
+    {% if error %}
+    <div class="error">
+        <strong>Input error:</strong> {{ error }}
+    </div>
+    {% endif %}
+
+    {% if result %}
+    <div class="result">
+        <h2>Analysis Results</h2>
+
+        <div class="metric">
+            <strong>Predicted Final Grade:</strong>
+            {{ result.grade }} / 20
+        </div>
+
+        <div class="metric">
+            <strong>Academic Risk:</strong>
+            {{ result.risk }}
+        </div>
+
+        {% if result.risk_probability is not none %}
+        <div class="metric">
+            <strong>Estimated At-Risk Probability:</strong>
+            {{ result.risk_probability }}%
+        </div>
+        {% endif %}
+
+        <div class="metric">
+            <strong>Exploratory Student Cluster:</strong>
+            {{ result.cluster }}
+        </div>
+
+        <p>
+            These are model estimates based on the training dataset,
+            not guaranteed outcomes or a diagnosis of a student's ability.
+        </p>
+    </div>
+    {% endif %}
+
+</div>
+</body>
+</html>
